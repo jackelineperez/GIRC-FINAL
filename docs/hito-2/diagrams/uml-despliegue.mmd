@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph local["Entorno local · implementado en Docker Compose"]
+    direction TB
+    web["«device» Equipo del operador<br/>Navegador con SPA React"]
+    subgraph host["«node» Host Docker Compose"]
+      direction TB
+      front["«container» girc-frontend<br/>Nginx · puerto 80 → 80"]
+      api["«container» girc-backend<br/>JRE 21 + Spring Boot · puerto 8080 → 8080"]
+      db["«container» girc-db<br/>MariaDB 11.4 · loopback 3307 por defecto → 3306"]
+      vol[("Volumen persistente mariadb_data")]
+      front -->|HTTP backend:8080| api
+      api -->|JDBC db:3306| db
+      db --- vol
+    end
+    web -->|HTTP :80| front
+  end
+
+  subgraph production["Producción · topología propuesta"]
+    direction TB
+    remote["«device» Equipo del operador<br/>Navegador con SPA React"]
+    subgraph vps["«node» Servidor VPS · Host Docker"]
+      direction TB
+      proxy["«container» Frontend Nginx<br/>Proxy inverso y terminación TLS/SSL"]
+      subgraph private["Red privada de aplicación"]
+        direction TB
+        service["«container» API Spring Boot<br/>JRE 21 sin exposición directa"]
+        pg["«container» MariaDB<br/>Volumen persistente cifrado"]
+        service -->|JDBC interno| pg
+      end
+      proxy -->|HTTP interno| service
+    end
+    remote -->|HTTPS :443| proxy
+  end
+
+  local ~~~ production

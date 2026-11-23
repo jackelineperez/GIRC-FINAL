@@ -1,0 +1,22 @@
+flowchart TB
+  web["Frontend web vía Nginx"]
+  db[("MariaDB<br/>usuarios · productos · pedidos · detalles")]
+  subgraph api["Contenedor API Spring Boot · com.girc"]
+    mvc["Spring MVC y Jakarta Validation<br/>Contrato CrearPedidoRequest"]
+    sec["Spring Security<br/>Sesión HTTP y CSRF"]
+    ac["AuthController → AuthService → UsuarioRepository"]
+    pc["ProductoController → ProductoService<br/>GET / POST /api/v1/productos"]
+    oc["PedidoController<br/>GET / POST /api/v1/pedidos"]
+    svc["PedidoServiceImpl implementa PedidoService<br/>Transacción, reglas de stock y cálculo"]
+    pr["ProductoRepository<br/>findAll / findByIdWithLock"]
+    or["PedidoRepository<br/>existsByClaveIdempotencia / saveAndFlush"]
+    evt["ApplicationEventPublisher<br/>Publica PedidoCreadoEvent en memoria"]
+    advice["GlobalExceptionHandler<br/>400 · 404 · 409 · 422"]
+  end
+  web --> sec --> mvc
+  mvc --> pc & oc & ac
+  mvc -.->|Excepciones resueltas por MVC| advice
+  pc --> pr
+  oc --> svc
+  svc --> pr & or & evt
+  pr & or & ac -->|JPA sobre entidades GIRC| db

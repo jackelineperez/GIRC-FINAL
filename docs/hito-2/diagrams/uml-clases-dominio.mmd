@@ -1,0 +1,63 @@
+classDiagram
+  namespace GIRC {
+    class RolUsuario {
+      <<enumeration>>
+      ADMINISTRADOR
+      USUARIO
+    }
+    class Usuario {
+      -Long id
+      -String nombreCompleto
+      -String email
+      -String password
+      -RolUsuario rol
+      -OffsetDateTime fechaCreacion
+    }
+    class EstadoProducto {
+      <<enumeration>>
+      DISPONIBLE
+      CRITICO
+      AGOTADO
+    }
+    class EstadoPedido {
+      <<enumeration>>
+      PENDIENTE
+      CONFIRMADO
+      CANCELADO
+    }
+    class Producto {
+      -Long id
+      -String sku
+      -String nombreProducto
+      -BigDecimal precioUnitario
+      -Integer stockActual
+      -Integer stockMinimo
+      -EstadoProducto estado
+    }
+    class Pedido {
+      -Long id
+      -String codigoOrden
+      -Long idUsuario
+      -String claveIdempotencia
+      -BigDecimal totalNeto
+      -EstadoPedido estado
+      -OffsetDateTime fechaCreacion
+    }
+    class DetallePedido {
+      -Long id
+      -Integer cantidadSolicitada
+      -BigDecimal precioUnitario
+      -BigDecimal subtotal
+    }
+    class PedidoServiceImpl {
+      +crearPedido(Long idUsuario, CrearPedidoRequest request) PedidoResumenResponse
+    }
+  }
+  Pedido "1" *-- "0..*" DetallePedido : detalles
+  DetallePedido "0..*" --> "1" Producto : producto
+  Producto --> EstadoProducto : estado
+  Pedido --> EstadoPedido : estado
+  Usuario --> RolUsuario : rol
+  PedidoServiceImpl ..> Pedido : crea
+  PedidoServiceImpl ..> Producto : actualiza stock
+  note for Pedido "idUsuario es escalar y procede de la sesión. La API exige al menos un ítem."
