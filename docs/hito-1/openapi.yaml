@@ -1,0 +1,243 @@
+openapi: "3.0.3"
+info:
+  title: "API GIRC"
+  version: "1.0.0"
+  description: "Contrato de las operaciones REST de sesión, catálogo y pedidos."
+servers: [{"url":"/api/v1","description":"API del mismo origen mediante Vite o Nginx."}]
+security: [{"sesion":[]}]
+paths:
+  /auth/csrf:
+    get:
+      summary: "Obtener cabecera y token CSRF"
+      security: []
+      responses:
+        "200":
+          description: "Token asociado a la sesión del navegador."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Csrf"}
+  /auth/registro:
+    post:
+      summary: "Registrar una cuenta USUARIO"
+      description: "Usar la cookie de la consulta CSRF previa. Se permite el registro sin identidad autenticada."
+      security: [{"sesion":[],"csrf":[]}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema: {"$ref":"#/components/schemas/Registro"}
+      responses:
+        "201":
+          description: "Cuenta creada."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Usuario"}
+        "400": {"$ref":"#/components/responses/Error"}
+        "403": {"$ref":"#/components/responses/Error"}
+        "409": {"$ref":"#/components/responses/Error"}
+  /auth/login:
+    post:
+      summary: "Iniciar sesión"
+      description: "Usar la cookie de la consulta CSRF previa. Obtener un nuevo token CSRF después del login."
+      security: [{"sesion":[],"csrf":[]}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema: {"$ref":"#/components/schemas/Login"}
+      responses:
+        "200":
+          description: "Perfil de la sesión autenticada."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Usuario"}
+        "400": {"$ref":"#/components/responses/Error"}
+        "401": {"$ref":"#/components/responses/Error"}
+        "403": {"$ref":"#/components/responses/Error"}
+  /auth/sesion:
+    get:
+      summary: "Consultar el perfil de sesión"
+      responses:
+        "200":
+          description: "Perfil de la sesión autenticada."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Usuario"}
+        "401": {"$ref":"#/components/responses/Error"}
+  /auth/logout:
+    post:
+      summary: "Cerrar la sesión"
+      security: [{"sesion":[],"csrf":[]}]
+      responses:
+        "204": {"description":"Sesión invalidada."}
+        "403": {"$ref":"#/components/responses/Error"}
+  /productos:
+    get:
+      summary: "Consultar catálogo"
+      responses:
+        "200":
+          description: "Productos con precio, existencias y estado."
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items: {"$ref":"#/components/schemas/Producto"}
+        "401": {"$ref":"#/components/responses/Error"}
+    post:
+      summary: "Registrar producto como ADMINISTRADOR"
+      security: [{"sesion":[],"csrf":[]}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema: {"$ref":"#/components/schemas/CrearProducto"}
+      responses:
+        "201":
+          description: "Producto creado."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Producto"}
+        "400": {"$ref":"#/components/responses/Error"}
+        "401": {"$ref":"#/components/responses/Error"}
+        "403": {"$ref":"#/components/responses/Error"}
+        "409": {"$ref":"#/components/responses/Error"}
+  /pedidos:
+    get:
+      summary: "Consultar pedidos"
+      description: "El usuario recibe sus pedidos y el administrador recibe todos."
+      responses:
+        "200":
+          description: "Resumen de pedidos ordenados por fecha descendente."
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items: {"$ref":"#/components/schemas/Pedido"}
+        "401": {"$ref":"#/components/responses/Error"}
+    post:
+      summary: "Registrar pedido y descontar existencias"
+      description: "El propietario se toma de la sesión. La clave de idempotencia repetida devuelve 409."
+      security: [{"sesion":[],"csrf":[]}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema: {"$ref":"#/components/schemas/CrearPedido"}
+      responses:
+        "201":
+          description: "Pedido creado en estado Pendiente."
+          content:
+            "application/json":
+              schema: {"$ref":"#/components/schemas/Pedido"}
+        "400": {"$ref":"#/components/responses/Error"}
+        "401": {"$ref":"#/components/responses/Error"}
+        "403": {"$ref":"#/components/responses/Error"}
+        "404": {"$ref":"#/components/responses/Error"}
+        "409": {"$ref":"#/components/responses/Error"}
+        "422": {"$ref":"#/components/responses/Error"}
+components:
+  securitySchemes:
+    sesion:
+      type: "apiKey"
+      in: "cookie"
+      name: "JSESSIONID"
+    csrf:
+      type: "apiKey"
+      in: "header"
+      name: "X-CSRF-TOKEN"
+  responses:
+    Error:
+      description: "Respuesta de error de seguridad, validación o regla de negocio."
+      content:
+        "application/json":
+          schema: {"$ref":"#/components/schemas/ErrorResponse"}
+  schemas:
+    Csrf:
+      type: "object"
+      required: ["headerName","parameterName","token"]
+      properties:
+        headerName: {"type":"string"}
+        parameterName: {"type":"string"}
+        token: {"type":"string"}
+    Login:
+      type: "object"
+      required: ["email","password"]
+      properties:
+        email: {"type":"string","format":"email"}
+        password: {"type":"string","format":"password","minLength":1}
+    Registro:
+      type: "object"
+      required: ["nombreCompleto","email","password"]
+      properties:
+        nombreCompleto: {"type":"string","minLength":1,"maxLength":150}
+        email: {"type":"string","format":"email","maxLength":150}
+        password: {"type":"string","format":"password","minLength":6,"maxLength":72}
+    Usuario:
+      type: "object"
+      required: ["id","nombreCompleto","email","rol","fechaCreacion"]
+      properties:
+        id: {"type":"integer","format":"int64"}
+        nombreCompleto: {"type":"string"}
+        email: {"type":"string","format":"email"}
+        rol:
+          type: "string"
+          enum: ["USUARIO","ADMINISTRADOR"]
+        fechaCreacion: {"type":"string","format":"date-time"}
+    CrearProducto:
+      type: "object"
+      required: ["sku","nombreProducto","precioUnitario","stockActual","stockMinimo"]
+      properties:
+        sku: {"type":"string","minLength":1,"maxLength":50}
+        nombreProducto: {"type":"string","minLength":1,"maxLength":150}
+        precioUnitario: {"type":"number","minimum":0.01}
+        stockActual: {"type":"integer","minimum":0}
+        stockMinimo: {"type":"integer","minimum":1}
+    Producto:
+      type: "object"
+      required: ["id","sku","nombreProducto","precioUnitario","stockActual","stockMinimo","estado"]
+      properties:
+        id: {"type":"integer","format":"int64"}
+        sku: {"type":"string","minLength":1,"maxLength":50}
+        nombreProducto: {"type":"string","minLength":1,"maxLength":150}
+        precioUnitario: {"type":"number"}
+        stockActual: {"type":"integer","minimum":0}
+        stockMinimo: {"type":"integer","minimum":1}
+        estado:
+          type: "string"
+          enum: ["Disponible","Crítico","Agotado"]
+    CrearPedido:
+      type: "object"
+      required: ["claveIdempotencia","items"]
+      properties:
+        claveIdempotencia: {"type":"string","minLength":1,"maxLength":100}
+        items:
+          type: "array"
+          items: {"$ref":"#/components/schemas/ItemPedido"}
+          minItems: 1
+    ItemPedido:
+      type: "object"
+      required: ["idProducto","cantidadSolicitada"]
+      properties:
+        idProducto: {"type":"integer","format":"int64"}
+        cantidadSolicitada: {"type":"integer","minimum":1}
+    Pedido:
+      type: "object"
+      required: ["id","codigoOrden","idUsuario","totalNeto","estado","fechaCreacion"]
+      properties:
+        id: {"type":"integer","format":"int64"}
+        codigoOrden: {"type":"string"}
+        idUsuario: {"type":"integer","format":"int64"}
+        totalNeto: {"type":"number"}
+        estado:
+          type: "string"
+          enum: ["Pendiente","Confirmado","Cancelado"]
+        fechaCreacion: {"type":"string","format":"date-time"}
+    ErrorResponse:
+      type: "object"
+      required: ["timestamp","status","error","message","path"]
+      properties:
+        timestamp: {"type":"string","format":"date-time"}
+        status: {"type":"integer"}
+        error: {"type":"string"}
+        message: {"type":"string"}
+        path: {"type":"string"}

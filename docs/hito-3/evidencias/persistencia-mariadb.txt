@@ -1,0 +1,14 @@
+Ejecución HTTP real a través del proxy del frontend: registro 201, login 200, pedido 201.
+Catálogo inicial: GIRC-TEC-001 con 24 unidades.
+Consulta SELECT sobre el pedido y el producto en la instancia aislada:
+
++----------------+
+| motor          |
++----------------+
+| 12.2.2-MariaDB |
++----------------+
++------------------------------------------+-----------+------------+---------------------+----------+--------------+--------------+
+| codigo_orden                             | estado    | total_neto | cantidad_solicitada | subtotal | sku          | stock_actual |
++------------------------------------------+-----------+------------+---------------------+----------+--------------+--------------+
+| ORD-D50EB086-202B-4204-BAFE-37D1A00DE9E2 | PENDIENTE |   89900.00 |                   1 | 89900.00 | GIRC-TEC-001 |           23 |
++------------------------------------------+-----------+------------+---------------------+----------+--------------+--------------+

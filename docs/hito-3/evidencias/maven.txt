@@ -1,0 +1,11 @@
+# Salida seleccionada de mvn clean package (incluye la fase test)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.121 s -- in com.girc.controller.AuthControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.903 s -- in com.girc.controller.PedidoControllerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.412 s -- in com.girc.controller.ProductoControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.429 s -- in com.girc.GircIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.575 s -- in com.girc.repository.InventarioYPedidosDataJpaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.050 s -- in com.girc.service.AuthServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in com.girc.service.PedidoServiceTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\GIRC\GIRC-FINAL-main\backend\target\girc-backend-1.0.0.jar
+[INFO] BUILD SUCCESS

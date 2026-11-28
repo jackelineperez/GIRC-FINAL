@@ -1,0 +1,6 @@
+POST /auth/registro -> HTTP 201
+POST /auth/login -> HTTP 200
+GET /productos -> SKU GIRC-TEC-001, stock inicial 24
+POST /pedidos -> HTTP 201; codigo ORD-D50EB086-202B-4204-BAFE-37D1A00DE9E2; estado Pendiente; total 89900
+GET /pedidos -> confirmado en el historial de la cuenta
+GET /productos -> stock final 23

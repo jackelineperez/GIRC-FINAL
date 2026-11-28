@@ -34,3 +34,28 @@ jobs:
       - name: Install dependencies & Build
         working-directory: ./frontend
         run: npm ci && npm run build
+
+  compose-smoke:
+    name: Docker Compose - Arranque con MariaDB
+    runs-on: ubuntu-latest
+    needs: [backend-test, frontend-build]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar contraseña descartable
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "DB_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Construir y verificar la pila
+        run: |
+          docker compose up --build -d --wait --wait-timeout 180
+          docker compose ps
+          curl --fail --silent --show-error http://127.0.0.1:8080/actuator/health
+          curl --fail --silent --show-error http://127.0.0.1/api/v1/auth/csrf > /dev/null
+      - name: Registrar estado de los contenedores
+        if: always()
+        run: docker compose ps -a
+      - name: Apagar la pila de CI
+        if: always()
+        run: docker compose down

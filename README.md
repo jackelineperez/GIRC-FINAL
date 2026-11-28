@@ -96,6 +96,11 @@ GitHub Pages publica `site/` como maqueta estática. La aplicación conectada a 
 - [ADRs](docs/hito-2/Documento-Maestro-Parcial-2.md#7-decisiones-arquitectónicas)
 - [Guía de exportación PDF/Word](scripts/hito-2/README-exportacion.md)
 
+## Proyecto integrador Hito 3
+
+- [Escenarios Gherkin](docs/hito-1/escenarios-girc.feature) y [contrato OpenAPI](docs/hito-1/openapi.yaml)
+- [Documento final](docs/hito-3/Documento-Final-Hito-3.md) y [PDF](docs/hito-3/Documento-Final-Hito-3.pdf)
+
 ## Estructura
 
 El backend usa el paquete raíz `com.girc`. Una base vacía se inicializa con `usuarios`, `productos`, `pedidos`, `detalles_pedido` y el catálogo de demostración. `ddl-auto=update` conserva tablas y datos previos. Revisa y retira cuentas de demostración antiguas de bases compartidas mediante una operación de administración independiente.
