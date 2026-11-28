@@ -1,0 +1,20 @@
+Ejecución visual con el frontend React, la API Spring Boot y MariaDB 12.2.2.
+Registro HTTP 201, inicio de sesión HTTP 200 y creación de pedido HTTP 201.
+Orden ORD-DB75674F-4CCF-4D24-89FF-EE645E6614B9; producto GIRC-TEC-001; una unidad; stock 24 → 23.
+
+Consulta ejecutada en MariaDB
+
+SELECT p.codigo_orden, p.estado, p.total_neto,
+       d.cantidad_solicitada AS cantidad, pr.sku, pr.stock_actual
+FROM pedidos p
+JOIN detalles_pedido d ON d.pedido_id = p.id
+JOIN productos pr ON pr.id = d.producto_id
+WHERE p.codigo_orden = 'ORD-DB75674F-4CCF-4D24-89FF-EE645E6614B9';
+
+Resultado devuelto por el cliente de consola
+
++------------------------------------------+-----------+------------+----------+--------------+--------------+
+| codigo_orden                             | estado    | total_neto | cantidad | sku          | stock_actual |
++------------------------------------------+-----------+------------+----------+--------------+--------------+
+| ORD-DB75674F-4CCF-4D24-89FF-EE645E6614B9 | PENDIENTE |   89900.00 |        1 | GIRC-TEC-001 |           23 |
++------------------------------------------+-----------+------------+----------+--------------+--------------+

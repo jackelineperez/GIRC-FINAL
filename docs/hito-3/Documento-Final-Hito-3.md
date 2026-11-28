@@ -51,29 +51,33 @@ La ejecución local de `mvn clean package` incluyó la fase `test` y empaquetó 
 
 Este equipo carece del motor Docker, por lo que GitHub Actions ejecuta la comprobación en un runner Linux mediante `compose-smoke`. El job construye las imágenes, espera los healthchecks de MariaDB, API y frontend, ejecuta `docker compose ps` y comprueba el acceso a la API por Nginx.
 
-> **Espacio para captura · Docker Compose.** En el job [Docker Compose - Arranque con MariaDB](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/46089504509/job/140806996485), abre el paso **Construir y verificar la pila**. Inserta una captura de la salida real de `docker compose ps` donde se vean `girc-db`, `girc-backend` y `girc-frontend` con estado saludable.
+![Salida real de Docker Compose. Los tres servicios muestran el estado “healthy”.](capturas/docker-compose.png)
+
+Extracto del paso **Construir y verificar la pila** de la ejecución #2. [Registro de Docker Compose](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/46089504509/job/140806996485).
 
 ### Evidencia 3 · Pedido y persistencia en MariaDB
 
-Se registró una operadora de prueba (201), inició sesión (200) y se consultó el catálogo mediante el proxy del frontend. Spring Boot respondió 201 al crear el pedido y el historial de la cuenta devolvió la misma orden. La tabla resume la respuesta HTTP y la consulta ejecutada en MariaDB. [Recorrido HTTP](evidencias/recorrido-api.txt), [consulta SQL](evidencias/persistencia-mariadb.txt).
+En una nueva ejecución, una operadora de prueba se registró (HTTP 201), inició sesión (HTTP 200) y creó un pedido desde la interfaz React (HTTP 201). La tabla y las dos imágenes corresponden al mismo código de orden. [Consulta y resultado de esta ejecución](evidencias/pedido-de-capturas.txt). El recorrido anterior se conserva como evidencia independiente. [Recorrido HTTP anterior](evidencias/recorrido-api.txt) · [Consulta SQL anterior](evidencias/persistencia-mariadb.txt).
 
 | Dato | Resultado observado |
 |---|---|
-| Código de orden | `ORD-D50EB086-202B-4204-BAFE-37D1A00DE9E2` |
+| Código de orden | `ORD-DB75674F-4CCF-4D24-89FF-EE645E6614B9` |
 | Estado | Pendiente en la API y `PENDIENTE` en MariaDB |
 | Producto y cantidad | `GIRC-TEC-001`, 1 unidad |
 | Subtotal y total | 89.900,00 |
 | Stock | 24 antes del pedido y 23 después, confirmado por la API y MariaDB |
 
-> **Espacio para captura · Navegador.** Inserta la pantalla de confirmación de un pedido de prueba en la aplicación React, con código de orden, total y estado. Usa el mismo código en la captura de DBeaver.
+![Confirmación real de GIRC en el navegador con el código del pedido, estado Pendiente y total de $89.900.](capturas/pedido-navegador.png)
 
-> **Espacio para captura · DBeaver.** En la conexión MariaDB, ejecuta una consulta que relacione `pedidos`, `detalles_pedido` y `productos`. Inserta el resultado con el mismo código de orden, SKU, cantidad y stock resultante. Mantén las credenciales fuera de la imagen.
+#### Verificación del pedido en DBeaver
+
+![DBeaver conectado a MariaDB. El SELECT une pedidos, detalles_pedido y productos y devuelve el mismo código que aparece en el navegador, con una unidad del SKU GIRC-TEC-001 y 23 unidades en stock.](capturas/dbeaver-pedido.png)
 
 ### Evidencia 4 · GitHub Actions
 
 La [ejecución verificada de GIRC CI](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/46089504509), asociada al commit `b6f40ee`, terminó en verde en los tres trabajos. El backend pasó `mvn clean test`, el frontend completó la compilación y `compose-smoke` verificó el arranque de los tres servicios con MariaDB 11.4, la salud de la API y su acceso a través de Nginx.
 
-> **Espacio para captura · GitHub Actions.** Abre el resumen de la ejecución de **GIRC CI** del Hito 3. Inserta una captura donde se vean el commit y los tres trabajos con marca verde. Usa la ejecución que incluye el trabajo de Docker Compose.
+![Resumen de GitHub Actions para el commit b6f40ee con los tres trabajos aprobados.](capturas/github-actions.png)
 
 ## 3. Bitácora de auditoría defensiva con IA
 
