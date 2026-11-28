@@ -51,7 +51,7 @@ La ejecución local de `mvn clean package` incluyó la fase `test` y empaquetó 
 
 Este equipo carece del motor Docker, por lo que GitHub Actions ejecuta la comprobación en un runner Linux mediante `compose-smoke`. El job construye las imágenes, espera los healthchecks de MariaDB, API y frontend, ejecuta `docker compose ps` y comprueba el acceso a la API por Nginx.
 
-> **Espacio para captura · Docker Compose.** En el job **Docker Compose - Arranque con MariaDB**, abre el paso **Construir y verificar la pila**. Inserta una captura de la salida real de `docker compose ps` donde se vean `girc-db`, `girc-backend` y `girc-frontend` con estado saludable.
+> **Espacio para captura · Docker Compose.** En el job [Docker Compose - Arranque con MariaDB](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/46089504509/job/140806996485), abre el paso **Construir y verificar la pila**. Inserta una captura de la salida real de `docker compose ps` donde se vean `girc-db`, `girc-backend` y `girc-frontend` con estado saludable.
 
 ### Evidencia 3 · Pedido y persistencia en MariaDB
 
@@ -71,7 +71,7 @@ Se registró una operadora de prueba (201), inició sesión (200) y se consultó
 
 ### Evidencia 4 · GitHub Actions
 
-La [ejecución publicada 1](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/45095201348) terminó con éxito para el commit `380a1d5`. El resultado del Hito 3 se registra en una ejecución posterior que incluye `compose-smoke`.
+La [ejecución verificada de GIRC CI](https://github.com/jackelineperez/GIRC-FINAL/actions/runs/46089504509), asociada al commit `b6f40ee`, terminó en verde en los tres trabajos. El backend pasó `mvn clean test`, el frontend completó la compilación y `compose-smoke` verificó el arranque de los tres servicios con MariaDB 11.4, la salud de la API y su acceso a través de Nginx.
 
 > **Espacio para captura · GitHub Actions.** Abre el resumen de la ejecución de **GIRC CI** del Hito 3. Inserta una captura donde se vean el commit y los tres trabajos con marca verde. Usa la ejecución que incluye el trabajo de Docker Compose.
 
